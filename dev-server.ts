@@ -2,6 +2,7 @@ import { join } from 'path';
 import { Packer } from 'docx';
 import { processOptimization } from './api/optimize.js';
 import { markdownToDocxDocument } from './api/docx-builder.js';
+import { patchDocxInPlace } from './api/docx-patcher.js';
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const WEB_DIR = join(import.meta.dir, 'web');
@@ -37,9 +38,16 @@ const server = Bun.serve({
           const raw = await req.text();
           body = JSON.parse(raw);
         }
-        const { cvText, jobDescription, targetRole } = body || {};
+        const {
+          cvText,
+          jobDescription,
+          targetRole,
+          inputFormat,
+          originalDocxBase64,
+          sourceStyle
+        } = body || {};
 
-        if (!cvText || cvText.trim().length < 30) {
+        if ((!cvText || cvText.trim().length < 30) && !originalDocxBase64) {
           return Response.json({ status: 'error', message: 'CV text is required (min 30 chars).' }, { status: 400 });
         }
         if (!jobDescription || jobDescription.trim().length < 30) {
@@ -54,7 +62,15 @@ const server = Bun.serve({
           }, { status: 500 });
         }
 
-        const data = await processOptimization({ cvText, jobDescription, targetRole, apiKey });
+        const data = await processOptimization({
+          cvText: cvText || '',
+          jobDescription,
+          targetRole,
+          apiKey,
+          inputFormat,
+          originalDocxBase64,
+          sourceStyle
+        });
         return Response.json({ status: 'success', data }, {
           headers: { 'Access-Control-Allow-Origin': '*' }
         });
@@ -63,7 +79,7 @@ const server = Bun.serve({
       }
     }
 
-    // DOCX Export Route for Live Edited Content
+    // DOCX Export Route for Live Edited Content (supports in-place DOCX patching + text fallback)
     if (url.pathname === '/api/export-docx') {
       if (req.method !== 'POST') {
         return Response.json({ status: 'error', message: 'Method not allowed' }, { status: 405 });
@@ -75,8 +91,23 @@ const server = Bun.serve({
         } catch {
           body = JSON.parse(await req.text());
         }
-        const markdown = body.markdown || '';
-        const docxDoc = markdownToDocxDocument(markdown);
+
+        if (body.originalDocxBase64 && body.blockUpdates && typeof body.blockUpdates === 'object') {
+          const patched = await patchDocxInPlace(body.originalDocxBase64, body.blockUpdates);
+          return Response.json({
+            status: 'success',
+            docxBase64: patched.docxBase64,
+            updatedBlocks: patched.updatedBlocks
+          }, {
+            headers: { 'Access-Control-Allow-Origin': '*' }
+          });
+        }
+
+        const content = body.content || body.markdown || '';
+        const docxDoc = markdownToDocxDocument(content, {
+          isPlainText: Boolean(body.isPlainText),
+          sourceStyle: body.sourceStyle || null
+        });
         const docxBuffer = await Packer.toBuffer(docxDoc);
         return Response.json({ status: 'success', docxBase64: docxBuffer.toString('base64') }, {
           headers: { 'Access-Control-Allow-Origin': '*' }

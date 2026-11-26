@@ -1,5 +1,6 @@
 import { Packer } from 'docx';
 import { markdownToDocxDocument } from './docx-builder.js';
+import { patchDocxInPlace } from './docx-patcher.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -16,13 +17,31 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const markdown = body.markdown || '';
+    const {
+      markdown = '',
+      content = '',
+      isPlainText = false,
+      sourceStyle = null,
+      originalDocxBase64 = null,
+      blockUpdates = null
+    } = body;
 
-    if (!markdown || markdown.trim().length < 10) {
-      return res.status(400).json({ status: 'error', message: 'Markdown content is required.' });
+    // In-place patch mode for uploaded DOCX files (preserves 100% of original Word styling)
+    if (originalDocxBase64 && blockUpdates && typeof blockUpdates === 'object') {
+      const patched = await patchDocxInPlace(originalDocxBase64, blockUpdates);
+      return res.status(200).json({
+        status: 'success',
+        docxBase64: patched.docxBase64,
+        updatedBlocks: patched.updatedBlocks
+      });
     }
 
-    const docxDoc = markdownToDocxDocument(markdown);
+    const docContent = content || markdown;
+    if (!docContent || docContent.trim().length < 10) {
+      return res.status(400).json({ status: 'error', message: 'Document content is required.' });
+    }
+
+    const docxDoc = markdownToDocxDocument(docContent, { isPlainText, sourceStyle });
     const docxBuffer = await Packer.toBuffer(docxDoc);
     const docxBase64 = docxBuffer.toString('base64');
 

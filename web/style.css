@@ -559,6 +559,24 @@ body {
   color: var(--text-secondary);
 }
 
+.result-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.format-preserved-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--accent-emerald-subtle);
+  color: var(--accent-success);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  white-space: nowrap;
+}
+
 /* Download Dropdown */
 .export-actions {
   display: flex;
@@ -571,6 +589,23 @@ body {
   position: relative;
 }
 
+.split-download-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.split-main-btn {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.split-caret-btn {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  padding: 10px 10px;
+}
+
 .download-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -580,7 +615,7 @@ body {
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   padding: 8px;
-  width: 270px;
+  width: 300px;
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -590,20 +625,38 @@ body {
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 12px;
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .menu-item:hover {
   background: var(--bg-elevated);
+}
+
+.menu-item.is-matched {
+  background: var(--accent-blue-subtle);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.matched-pill {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  background: var(--accent-emerald-subtle);
+  color: var(--accent-success);
+  white-space: nowrap;
 }
 
 .format-tag {
@@ -784,6 +837,139 @@ body {
 
 .document-paper a.cv-link:hover {
   color: #004499;
+}
+
+/* Format-Preserved Font Mirroring */
+.document-paper.cv-font-sans {
+  font-family: var(--font-sans);
+}
+
+.document-paper.cv-font-serif {
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.document-paper.cv-font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Plain Text Format-Preserved Preview */
+.cv-format-plain {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.cv-plain-line {
+  min-height: 1.4em;
+}
+
+.cv-plain-first {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.cv-plain-heading {
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.cv-plain-spacer {
+  height: 10px;
+}
+
+.cv-pdf-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.cv-split-right {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cv-pdf-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.cv-split-right {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Visual DOCX Preview Host */
+.document-paper.is-docx-visual {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.docx-preview-host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.docx-preview-host section.docx-rendered {
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+}
+
+/* Editable DOCX Block Preview */
+.cv-format-docx-blocks {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cv-docx-block {
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: pre-wrap;
+  transition: background-color 0.15s ease;
+}
+
+.cv-docx-block[contenteditable="true"]:hover,
+.cv-docx-block[contenteditable="true"]:focus {
+  background-color: rgba(59, 130, 246, 0.08);
+  outline: 1px dashed rgba(59, 130, 246, 0.45);
+}
+
+.cv-docx-bullet {
+  padding-left: 20px;
+  position: relative;
+}
+
+.cv-docx-bullet::before {
+  content: '•';
+  position: absolute;
+  left: 6px;
+  color: #4a5568;
+}
+
+.cv-docx-heading {
+  font-weight: 700;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.cv-docx-locked {
+  color: #4b5563;
+  background-color: #f3f4f6;
+  cursor: not-allowed;
 }
 
 /* Changes List (Diff Viewer) */

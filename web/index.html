@@ -10,7 +10,10 @@
   <link rel="stylesheet" href="style.css">
   <!-- Mammoth.js for client-side DOCX text extraction -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
-  <!-- PDF.js for client-side PDF text extraction -->
+  <!-- JSZip + docx-preview for faithful visual preview of format-preserved DOCX files -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+  <!-- PDF.js for client-side layout-aware PDF extraction -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <!-- html2pdf.js for client-side direct PDF generation & download -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -164,35 +167,46 @@
               <span id="scoreValue" class="score-val">94%</span>
             </div>
             <div>
-              <h2 id="resultRoleTitle">Optimized CV</h2>
+              <div class="result-title-row">
+                <h2 id="resultRoleTitle">Optimized CV</h2>
+                <span id="formatPreservedBadge" class="format-preserved-badge hidden">Format Preserved</span>
+              </div>
               <p class="results-sub" id="resultMetrics">14 keywords woven &bull; 8 bullets restructured</p>
             </div>
           </div>
 
           <div class="export-actions">
             <div class="download-dropdown-wrapper">
-              <button id="downloadDropdownBtn" class="btn btn-primary">
-                Download CV
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <polyline points="6 9 12 15 18 9"/>
-                </svg>
-              </button>
-              <div id="downloadMenu" class="download-menu hidden">
-                <button class="menu-item" id="downloadPdfBtn">
-                  <span class="format-tag">PDF</span>
-                  <span class="format-desc">Print-ready standard ATS document</span>
+              <div class="split-download-group">
+                <button id="primaryDownloadBtn" class="btn btn-primary split-main-btn">
+                  <span id="primaryDownloadLabel">Download CV</span>
                 </button>
-                <button class="menu-item" id="downloadDocxBtn">
+                <button id="downloadDropdownBtn" class="btn btn-primary split-caret-btn" aria-label="Choose download format" title="Other formats">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
+              </div>
+              <div id="downloadMenu" class="download-menu hidden">
+                <button class="menu-item" id="downloadDocxBtn" data-format="docx">
                   <span class="format-tag">DOCX</span>
                   <span class="format-desc">Microsoft Word format</span>
+                  <span class="matched-pill hidden">Input Format</span>
                 </button>
-                <button class="menu-item" id="downloadMdBtn">
+                <button class="menu-item" id="downloadPdfBtn" data-format="pdf">
+                  <span class="format-tag">PDF</span>
+                  <span class="format-desc">Print-ready ATS document</span>
+                  <span class="matched-pill hidden">Input Format</span>
+                </button>
+                <button class="menu-item" id="downloadMdBtn" data-format="md">
                   <span class="format-tag">MD</span>
                   <span class="format-desc">Markdown format</span>
+                  <span class="matched-pill hidden">Input Format</span>
                 </button>
-                <button class="menu-item" id="downloadTxtBtn">
+                <button class="menu-item" id="downloadTxtBtn" data-format="txt">
                   <span class="format-tag">TXT</span>
-                  <span class="format-desc">Plain unformatted text</span>
+                  <span class="format-desc">Plain text format</span>
+                  <span class="matched-pill hidden">Input Format</span>
                 </button>
               </div>
             </div>
